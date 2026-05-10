@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — QR Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:      #0a0a10;
+      --surface: #111118;
+      --border:  #1c1c28;
+      --accent:  #e94560;
+      --text:    #e0e0ee;
+      --muted:   #5a5a72;
+      --success: #22c55e;
+      --mono:    'JetBrains Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 32px 16px 60px;
+    }
+
+    header {
+      max-width: 1100px;
+      margin: 0 auto 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    header h1 span { color: var(--accent); }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-family: var(--mono);
+    }
+    .stat-pill strong { color: var(--accent); }
+
+    /* Botón refrescar */
+    #btn-refresh {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 20px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    #btn-refresh:hover { background: #d63652; }
+
+    /* Tabla */
+    .table-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead tr { background: rgba(233,69,96,0.08); }
+    th {
+      padding: 14px 16px;
+      text-align: left;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .id-badge {
+      background: rgba(233,69,96,0.12);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+    }
+
+    .maps-link {
+      display: inline-block;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.25);
+      color: #86efac;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 11px;
+      transition: background .2s;
+    }
+    .maps-link:hover { background: rgba(34,197,94,0.2); }
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    #loading {
+      text-align: center;
+      padding: 60px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    /* QR section */
+    .qr-section {
+      max-width: 1100px;
+      margin: 32px auto 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .qr-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .qr-box img { border-radius: 8px; background: white; padding: 8px; }
+    .qr-label { font-size: 12px; color: var(--muted); text-align: center; }
+    .back-link { font-size: 13px; color: var(--accent); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Panel <span>Admin</span></h1>
+    <a href="/" class="back-link" style="font-size:13px">← Volver a la tarjeta</a>
+  </div>
+  <div class="stats">
+    <div class="stat-pill">Total: <strong id="total">—</strong></div>
+    <div class="stat-pill">Último: <strong id="ultimo">—</strong></div>
+  </div>
+  <button id="btn-refresh" onclick="cargarDatos()">↻ Refrescar</button>
+</header>
+
+<!-- Tabla de registros -->
+<div class="table-wrap">
+  <div id="loading">Cargando registros...</div>
+  <table id="tabla" style="display:none">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Fecha y Hora</th>
+        <th>IP</th>
+        <th>Latitud</th>
+        <th>Longitud</th>
+        <th>Precisión</th>
+        <th>Mapa</th>
+        <th>User Agent</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<!-- QR Code -->
+<div class="qr-section">
+  <div class="qr-box">
+    <img src="/qr" width="180" height="180" alt="Código QR" />
+    <div class="qr-label">
+      Escaneá este QR para<br>acceder a la tarjeta
+    </div>
+  </div>
+</div>
+
+<script>
+  async function cargarDatos() {
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('tabla').style.display   = 'none';
+
+    try {
+      const res  = await fetch('/datos');
+      const data = await res.json();
+
+      // Actualizar stats
+      document.getElementById('total').textContent = data.total;
+      document.getElementById('ultimo').textContent =
+        data.registros[0]?.fecha_hora || 'N/D';
+
+      // Renderizar filas
+      const tbody = document.getElementById('tbody');
+      tbody.innerHTML = '';
+
+      if (data.registros.length === 0) {
+        document.getElementById('loading').textContent = 'No hay registros todavía.';
+        return;
+      }
+
+      data.registros.forEach(r => {
+        const mapsUrl = `https://www.google.com/maps?q=${r.latitud},${r.longitud}`;
+        const ua = r.user_agent
+          ? r.user_agent.substring(0, 40) + (r.user_agent.length > 40 ? '…' : '')
+          : '—';
+
+        tbody.innerHTML += `
+          <tr>
+            <td><span class="id-badge">${r.id}</span></td>
+            <td>${r.fecha_hora}</td>
+            <td>${r.ip || '—'}</td>
+            <td>${r.latitud.toFixed(6)}</td>
+            <td>${r.longitud.toFixed(6)}</td>
+            <td>${r.precision_m ? '±' + Math.round(r.precision_m) + 'm' : '—'}</td>
+            <td><a href="${mapsUrl}" target="_blank" class="maps-link">📍 Ver</a></td>
+            <td title="${r.user_agent || ''}">${ua}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('tabla').style.display   = 'table';
+
+    } catch (err) {
+      document.getElementById('loading').textContent = '❌ Error al cargar: ' + err.message;
+    }
+  }
+
+  // Cargar al iniciar
+  cargarDatos();
+  // Auto-refrescar cada 30 segundos
+  setInterval(cargarDatos, 30000);
+</script>
+</body>
+</html>

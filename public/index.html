@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Encontré a Musso! 🐱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream:   #fdf6ec;
+      --warm:    #f5ebe0;
+      --border:  #e8d5bc;
+      --orange:  #e07b39;
+      --orange2: #c4622a;
+      --dark:    #2c1a0e;
+      --muted:   #8a6a52;
+      --green:   #4a7c59;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--cream);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 60px;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23e8d5bc' fill-opacity='0.5'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='20' cy='8' r='2'/%3E%3Ccircle cx='6' cy='19' r='2'/%3E%3Cellipse cx='13' cy='22' rx='5' ry='4'/%3E%3Ccircle cx='40' cy='40' r='3'/%3E%3Ccircle cx='50' cy='38' r='2'/%3E%3Ccircle cx='36' cy='49' r='2'/%3E%3Cellipse cx='43' cy='52' rx='5' ry='4'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .alert-banner {
+      background: var(--orange);
+      color: white;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px 16px 0 0;
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { background: var(--orange); }
+      50%       { background: var(--orange2); }
+    }
+
+    .card {
+      background: white;
+      border: 2px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 24px 24px;
+      max-width: 420px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(44,26,14,0.12);
+      animation: slideUp .5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ── Carrusel de fotos ── */
+    .carousel {
+      position: relative;
+      height: 260px;
+      background: var(--warm);
+      border-bottom: 2px solid var(--border);
+      overflow: hidden;
+    }
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform .4s cubic-bezier(0.4,0,0.2,1);
+    }
+    .carousel-slide {
+      min-width: 100%;
+      height: 100%;
+      flex-shrink: 0;
+    }
+    .carousel-slide img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    /* Flechas */
+    .carousel-btn {
+      position: absolute;
+      top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.85);
+      border: none; border-radius: 50%;
+      width: 36px; height: 36px;
+      font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: background .15s;
+      z-index: 10;
+    }
+    .carousel-btn:hover { background: white; }
+    .carousel-btn.prev { left: 10px; }
+    .carousel-btn.next { right: 10px; }
+
+    /* Puntos indicadores */
+    .carousel-dots {
+      position: absolute;
+      bottom: 48px; left: 0; right: 0;
+      display: flex; justify-content: center; gap: 6px;
+      z-index: 10;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+      border: none; cursor: pointer; padding: 0;
+      transition: background .2s, transform .2s;
+    }
+    .dot.active { background: white; transform: scale(1.3); }
+
+    .name-badge {
+      position: absolute;
+      bottom: 12px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--orange);
+      color: white;
+      font-size: 24px; font-weight: 900;
+      padding: 6px 28px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 16px rgba(224,123,57,0.45);
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    /* ── Cuerpo ── */
+    .card-body { padding: 24px 24px 8px; }
+
+    .intro {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .intro strong {
+      font-style: normal; color: var(--dark);
+      font-family: 'Nunito', sans-serif; font-weight: 900;
+    }
+
+    .actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+    .btn {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 20px; border-radius: 14px;
+      text-decoration: none; font-weight: 700; font-size: 16px;
+      transition: transform .15s, box-shadow .15s;
+      border: none; cursor: pointer; width: 100%;
+      font-family: 'Nunito', sans-serif;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.13); }
+    .btn:active { transform: translateY(0); }
+    .btn-call     { background: var(--green); color: white; box-shadow: 0 4px 16px rgba(74,124,89,0.35); }
+    .btn-whatsapp { background: #25d366;      color: white; box-shadow: 0 4px 16px rgba(37,211,102,0.3); }
+    .btn-icon  { font-size: 26px; flex-shrink: 0; }
+    .btn-label { font-size: 11px; font-weight: 600; opacity: 0.85; letter-spacing: 0.5px; text-transform: uppercase; }
+    .btn-value { font-size: 16px; font-weight: 900; }
+
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--muted); font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      margin: 4px 0 16px;
+    }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
+
+    /* ── Sección ubicación ── */
+    .location-section { padding: 0 24px 24px; }
+    .location-box {
+      background: var(--warm); border: 2px dashed var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+    .location-title { font-size: 16px; font-weight: 900; color: var(--dark); margin-bottom: 6px; display:flex; align-items:center; gap:8px; }
+    .location-desc  { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+
+    #btn-ubicacion {
+      width: 100%; padding: 14px;
+      background: var(--orange); color: white; border: none;
+      border-radius: 12px; font-family: 'Nunito', sans-serif;
+      font-size: 15px; font-weight: 900; cursor: pointer;
+      transition: background .2s, transform .1s;
+      box-shadow: 0 4px 16px rgba(224,123,57,0.4);
+    }
+    #btn-ubicacion:hover:not(:disabled) { background: var(--orange2); transform: translateY(-1px); }
+    #btn-ubicacion:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    #estado {
+      margin-top: 12px; padding: 12px 14px;
+      border-radius: 10px; font-size: 13px; font-weight: 600;
+      display: none; line-height: 1.5;
+    }
+    #estado.info    { background:#eff6ff; border:1.5px solid #bfdbfe; color:#1e40af; }
+    #estado.success { background:#f0fdf4; border:1.5px solid #bbf7d0; color:#166534; }
+    #estado.error   { background:#fef2f2; border:1.5px solid #fecaca; color:#991b1b; }
+    #estado.warning { background:#fffbeb; border:1.5px solid #fde68a; color:#92400e; }
+
+    .card-footer {
+      background: var(--warm); border-top: 1px solid var(--border);
+      padding: 14px 24px; text-align: center;
+      font-size: 12px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="alert-banner">🐱 ¡Encontré a un gato perdido!</div>
+
+<div class="card">
+
+  <!-- Carrusel con las 4 fotos -->
+  <div class="carousel">
+    <div class="carousel-track" id="track">
+      <div class="carousel-slide"><img src="/musso2.jpg" alt="Musso" /></div>
+      <div class="carousel-slide"><img src="/musso3.jpg" alt="Musso" /></div>
+      <div class="carousel-slide"><img src="/musso4.jpg" alt="Musso" /></div>
+      <div class="carousel-slide"><img src="/musso1.jpg" alt="Musso" /></div>
+    </div>
+
+    <button class="carousel-btn prev" onclick="mover(-1)">‹</button>
+    <button class="carousel-btn next" onclick="mover(1)">›</button>
+
+    <div class="carousel-dots" id="dots">
+      <button class="dot active" onclick="irA(0)"></button>
+      <button class="dot"        onclick="irA(1)"></button>
+      <button class="dot"        onclick="irA(2)"></button>
+      <button class="dot"        onclick="irA(3)"></button>
+    </div>
+
+    <div class="name-badge">🐾 Musso</div>
+  </div>
+
+  <div class="card-body">
+    <p class="intro">
+      Hola, soy <strong>Musso</strong> y estoy perdido. 😿<br>
+      Por favor avisale a mi dueño — él está esperando noticias.
+    </p>
+
+    <div class="actions">
+      <a class="btn btn-call" href="tel:+5492612515726">
+        <span class="btn-icon">📞</span>
+        <div>
+          <div class="btn-label">Llamar al dueño</div>
+          <div class="btn-value">+54 9 261 251-5726</div>
+        </div>
+      </a>
+      <a class="btn btn-whatsapp"
+         href="https://wa.me/5492612515726?text=Hola!%20Encontr%C3%A9%20a%20Musso%20%F0%9F%90%B1%20%C2%BFpuedo%20ayudar%3F"
+         target="_blank" rel="noopener">
+        <span class="btn-icon">💬</span>
+        <div>
+          <div class="btn-label">WhatsApp</div>
+          <div class="btn-value">Escribir ahora</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="divider">o también</div>
+  </div>
+
+  <div class="location-section">
+    <div class="location-box">
+      <div class="location-title">📍 ¿Dónde encontraste a Musso?</div>
+      <p class="location-desc">
+        Si compartís tu ubicación, le llega automáticamente al dueño para que pueda ir a buscarlo.
+        Solo se usa para encontrar a Musso, nada más.
+      </p>
+      <button id="btn-ubicacion" onclick="solicitarUbicacion()">
+        📍 Compartir mi ubicación
+      </button>
+      <div id="estado"></div>
+    </div>
+  </div>
+
+  <div class="card-footer">
+    Collar inteligente de Musso · Si lo ves, por favor llamá ❤️
+  </div>
+</div>
+
+<script>
+  // ── Carrusel ─────────────────────────────────────────────
+  let actual = 0;
+  const total = 4;
+  const track = document.getElementById('track');
+  const dots  = document.querySelectorAll('.dot');
+
+  function irA(idx) {
+    actual = (idx + total) % total;
+    track.style.transform = `translateX(-${actual * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle('active', i === actual));
+  }
+  function mover(dir) { irA(actual + dir); }
+
+  // Auto-avance cada 3.5 segundos
+  setInterval(() => mover(1), 3500);
+
+  // Swipe táctil
+  let startX = 0;
+  track.addEventListener('touchstart', e => startX = e.touches[0].clientX);
+  track.addEventListener('touchend',   e => {
+    const diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) mover(diff > 0 ? 1 : -1);
+  });
+
+  // ── Geolocalización ──────────────────────────────────────
+  const btn    = document.getElementById('btn-ubicacion');
+  const estado = document.getElementById('estado');
+
+  function mostrarEstado(msg, tipo) {
+    estado.textContent   = msg;
+    estado.className     = tipo;
+    estado.style.display = 'block';
+  }
+
+  async function solicitarUbicacion() {
+    if (!navigator.geolocation) {
+      mostrarEstado('Tu navegador no soporta GPS. Por favor llamá directamente 📞', 'error');
+      return;
+    }
+    btn.disabled    = true;
+    btn.textContent = '⏳ Obteniendo ubicación...';
+    mostrarEstado('Esperando que aceptes el permiso de ubicación...', 'info');
+
+    navigator.geolocation.getCurrentPosition(
+      async function(pos) {
+        const { latitude, longitude, accuracy } = pos.coords;
+        mostrarEstado('📡 Enviando ubicación al dueño...', 'info');
+        try {
+          const res  = await fetch('/guardar', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ latitud: latitude, longitud: longitude, precision_m: accuracy })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            mostrarEstado('✅ ¡Gracias! Nicolás ya recibió tu ubicación y te va a contactar pronto 🙏', 'success');
+            btn.textContent = '✅ Ubicación enviada';
+          } else { throw new Error(data.error); }
+        } catch (err) {
+          mostrarEstado('No se pudo enviar. Por favor llamá: +54 9 261 251-5726', 'error');
+          btn.disabled    = false;
+          btn.textContent = '📍 Reintentar';
+        }
+      },
+      function(err) {
+        btn.disabled    = false;
+        btn.textContent = '📍 Compartir mi ubicación';
+        const msgs = {
+          1: '🚫 Permiso denegado. Por favor llamá directamente al dueño.',
+          2: '📡 No se pudo obtener GPS. Intentá de nuevo o llamá.',
+          3: '⏱️ Tardó demasiado. Intentá de nuevo.'
+        };
+        mostrarEstado(msgs[err.code] || 'Error. Por favor llamá directamente.', 'warning');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+</script>
+</body>
+</html>

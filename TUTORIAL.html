@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tutorial — Collar QR de Musso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#0f0f17;--card:#17171f;--border:#252535;--orange:#e07b39;--green:#22c55e;--blue:#60a5fa;--muted:#6b6b85;--text:#e8e8f4;--mono:'JetBrains Mono',monospace}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;padding:32px 16px 80px;line-height:1.6}
+    .wrap{max-width:720px;margin:0 auto}
+    header{text-align:center;margin-bottom:48px}
+    header h1{font-size:32px;font-weight:900;margin-bottom:8px}
+    header h1 span{color:var(--orange)}
+    header p{color:var(--muted);font-size:15px}
+    .step{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;display:flex;gap:20px;align-items:flex-start}
+    .step-num{background:var(--orange);color:white;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex-shrink:0;margin-top:2px}
+    .step-num.green{background:var(--green)}
+    .step-num.blue{background:var(--blue);color:#0f0f17}
+    .step h2{font-size:18px;font-weight:900;margin-bottom:8px}
+    .step p,.step li{font-size:14px;color:#b0b0c8;margin-bottom:6px}
+    .step ul,.step ol{padding-left:18px}
+    .step li{margin-bottom:4px}
+    code{background:#1e1e2e;color:#f8c555;padding:2px 8px;border-radius:6px;font-family:var(--mono);font-size:13px}
+    pre{background:#1e1e2e;border:1px solid var(--border);border-radius:10px;padding:16px;font-family:var(--mono);font-size:13px;overflow-x:auto;margin:10px 0;color:#a8d8a8;line-height:1.7}
+    .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;margin-right:6px;margin-bottom:4px}
+    .badge-o{background:rgba(224,123,57,.15);color:var(--orange);border:1px solid rgba(224,123,57,.3)}
+    .badge-g{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+    .badge-b{background:rgba(96,165,250,.12);color:var(--blue);border:1px solid rgba(96,165,250,.25)}
+    .note{background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.2);border-radius:10px;padding:12px 16px;font-size:13px;color:#93c5fd;margin-top:10px}
+    .file-tree{background:#1e1e2e;border:1px solid var(--border);border-radius:10px;padding:16px;font-family:var(--mono);font-size:13px;line-height:2;margin:10px 0}
+    .file-tree .dir{color:#60a5fa}
+    .file-tree .file{color:#a8d8a8}
+    .file-tree .comment{color:#555570}
+    h3{font-size:15px;font-weight:700;margin:14px 0 6px;color:var(--orange)}
+    .urls{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .url-row{background:#1e1e2e;border-radius:8px;padding:10px 14px;font-family:var(--mono);font-size:13px;display:flex;gap:12px;align-items:center}
+    .url-method{color:var(--green);font-weight:700;flex-shrink:0}
+    .url-path{color:#f8c555}
+    .url-desc{color:var(--muted);font-size:12px;margin-left:auto}
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>🐾 Tutorial: Collar QR de <span>Musso</span></h1>
+  <p>Guía completa paso a paso para correr el proyecto desde cero</p>
+</header>
+
+<!-- PASO 0: Estructura -->
+<div class="step">
+  <div class="step-num">0</div>
+  <div>
+    <h2>Estructura del proyecto</h2>
+    <div class="file-tree">
+<span class="dir">qr-location-tracker/</span>
+├── <span class="file">server.js</span>        <span class="comment">← Servidor Express (punto de entrada)</span>
+├── <span class="file">database.js</span>      <span class="comment">← SQLite: guarda cada escaneo</span>
+├── <span class="file">mailer.js</span>        <span class="comment">← Nodemailer: envía el email a Nicolás</span>
+├── <span class="file">package.json</span>
+├── <span class="file">.env.example</span>     <span class="comment">← Plantilla de configuración</span>
+├── <span class="file">TUTORIAL.html</span>    <span class="comment">← Este archivo</span>
+└── <span class="dir">public/</span>
+    ├── <span class="file">index.html</span>   <span class="comment">← Página del collar (carrusel + ubicación)</span>
+    ├── <span class="file">panel.html</span>   <span class="comment">← Panel admin con todos los registros</span>
+    ├── <span class="file">musso1.jpg</span>   <span class="comment">← Fotos de Musso</span>
+    ├── <span class="file">musso2.jpg</span>
+    ├── <span class="file">musso3.jpg</span>
+    └── <span class="file">musso4.jpg</span>
+    </div>
+  </div>
+</div>
+
+<!-- PASO 1: Node.js -->
+<div class="step">
+  <div class="step-num">1</div>
+  <div>
+    <h2>Instalar Node.js (si no lo tenés)</h2>
+    <p>Descargá la versión LTS desde:</p>
+    <pre>https://nodejs.org</pre>
+    <p>Verificá que se instaló correctamente abriendo una terminal y ejecutando:</p>
+    <pre>node --version
+npm --version</pre>
+    <p>Deberías ver algo como <code>v20.x.x</code> y <code>10.x.x</code>.</p>
+  </div>
+</div>
+
+<!-- PASO 2: Instalar dependencias -->
+<div class="step">
+  <div class="step-num">2</div>
+  <div>
+    <h2>Instalar dependencias del proyecto</h2>
+    <p>Abrí una terminal, navegá hasta la carpeta del proyecto y ejecutá:</p>
+    <pre>cd qr-location-tracker
+npm install</pre>
+    <p>Esto descarga automáticamente: Express, SQLite, Nodemailer, QRCode y el resto.</p>
+    <div class="note">⚠️ Si ves errores sobre <code>better-sqlite3</code>, puede que necesites instalar herramientas de compilación. En Windows: <code>npm install --global windows-build-tools</code></div>
+  </div>
+</div>
+
+<!-- PASO 3: Configurar .env -->
+<div class="step">
+  <div class="step-num">3</div>
+  <div>
+    <h2>Configurar el archivo <code>.env</code></h2>
+    <p>Copiá el archivo de ejemplo y completalo con tus datos:</p>
+    <pre># En Windows (PowerShell):
+copy .env.example .env
+
+# En Mac/Linux:
+cp .env.example .env</pre>
+    <p>Luego abrí <code>.env</code> con cualquier editor de texto y completá:</p>
+    <pre>GMAIL_USER="nicoesteban1247@gmail.com"
+GMAIL_PASS="xxxx xxxx xxxx xxxx"   ← ver Paso 4
+EMAIL_DESTINO="nicoesteban1247@gmail.com"
+BASE_URL="http://localhost:3000"   ← cambiar con ngrok (Paso 6)</pre>
+  </div>
+</div>
+
+<!-- PASO 4: Contraseña Gmail -->
+<div class="step">
+  <div class="step-num">4</div>
+  <div>
+    <h2>Obtener la contraseña de aplicación de Gmail</h2>
+    <p>Gmail no permite usar tu contraseña normal para enviar emails desde código. Necesitás crear una "contraseña de aplicación":</p>
+    <ol>
+      <li>Ir a <code>myaccount.google.com</code></li>
+      <li>Clic en <strong>Seguridad</strong></li>
+      <li>Activar <strong>Verificación en 2 pasos</strong> si no está activa</li>
+      <li>Volver a Seguridad → buscar <strong>"Contraseñas de aplicaciones"</strong></li>
+      <li>En "Seleccionar app" elegí <strong>Correo</strong>, en dispositivo <strong>Otro</strong> → poné "Musso QR"</li>
+      <li>Copiar las <strong>16 letras</strong> que aparecen → pegarlas en <code>GMAIL_PASS</code> del <code>.env</code></li>
+    </ol>
+    <div class="note">💡 Se ve así: <code>abcd efgh ijkl mnop</code> — con espacios está bien.</div>
+  </div>
+</div>
+
+<!-- PASO 5: Correr el servidor -->
+<div class="step">
+  <div class="step-num green">5</div>
+  <div>
+    <h2>¡Correr el servidor!</h2>
+    <pre>npm start</pre>
+    <p>Deberías ver en la terminal:</p>
+    <pre>==================================================
+  🚀 Servidor corriendo en puerto 3000
+  🌐 Frontend  → http://localhost:3000
+  🔒 Panel     → http://localhost:3000/panel
+  📸 QR Code   → http://localhost:3000/qr
+  📦 API datos → http://localhost:3000/datos
+==================================================</pre>
+    <p>Abrí <code>http://localhost:3000</code> en tu navegador para ver la tarjeta de Musso.</p>
+    <div class="urls">
+      <div class="url-row"><span class="url-method">GET</span><span class="url-path">/</span><span class="url-desc">Tarjeta de Musso con carrusel</span></div>
+      <div class="url-row"><span class="url-method">GET</span><span class="url-path">/panel</span><span class="url-desc">Panel admin con registros</span></div>
+      <div class="url-row"><span class="url-method">GET</span><span class="url-path">/qr</span><span class="url-desc">Imagen PNG del código QR</span></div>
+      <div class="url-row"><span class="url-method">GET</span><span class="url-path">/datos</span><span class="url-desc">JSON con todos los escaneos</span></div>
+      <div class="url-row"><span class="url-method">POST</span><span class="url-path">/guardar</span><span class="url-desc">Endpoint que usa el frontend</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PASO 6: ngrok -->
+<div class="step">
+  <div class="step-num blue">6</div>
+  <div>
+    <h2>Exponer al mundo con ngrok (necesario para el QR)</h2>
+    <p>Para que el QR funcione desde cualquier celular, el servidor necesita ser accesible desde Internet. ngrok crea un túnel gratuito.</p>
+    <h3>Instalar ngrok</h3>
+    <p>Descargalo desde <code>https://ngrok.com/download</code> o instalalo con:</p>
+    <pre># Con npm:
+npm install -g ngrok
+
+# Con winget (Windows):
+winget install ngrok</pre>
+
+    <h3>Crear cuenta gratuita</h3>
+    <p>Registrate en <code>https://ngrok.com</code> y copiá tu authtoken desde el dashboard. Luego:</p>
+    <pre>ngrok config add-authtoken TU_TOKEN_AQUI</pre>
+
+    <h3>Abrir el túnel</h3>
+    <p><strong>Con el servidor corriendo</strong>, abrí <strong>otra terminal</strong> y ejecutá:</p>
+    <pre>ngrok http 3000</pre>
+    <p>ngrok te dará una URL como:</p>
+    <pre>Forwarding  https://abcd-1234.ngrok-free.app → http://localhost:3000</pre>
+
+    <h3>Actualizar BASE_URL</h3>
+    <p>Copiá esa URL → abrí <code>.env</code> → actualizá:</p>
+    <pre>BASE_URL="https://abcd-1234.ngrok-free.app"</pre>
+    <p>Reiniciá el servidor (<code>Ctrl+C</code> y <code>npm start</code> de nuevo).</p>
+
+    <div class="note">💡 La URL de ngrok cambia cada vez que lo reiniciás (en el plan gratuito). Si querés una URL fija, ngrok ofrece dominios estáticos gratuitos.</div>
+  </div>
+</div>
+
+<!-- PASO 7: QR -->
+<div class="step">
+  <div class="step-num">7</div>
+  <div>
+    <h2>Descargar e imprimir el QR</h2>
+    <p>Con el servidor corriendo y ngrok activo, abrí en el navegador:</p>
+    <pre>http://localhost:3000/qr</pre>
+    <p>Vas a ver la imagen del QR. Hacé clic derecho → <strong>Guardar imagen</strong>.</p>
+    <p>Imprimila en tamaño pequeño (2–3 cm) y plastificala para que resista el clima. Podés usar una etiqueta adhesiva transparente o una tarjeta de PVC.</p>
+    <div class="note">🐾 El QR apunta directamente a la página de Musso con el carrusel de fotos y el botón de llamada.</div>
+  </div>
+</div>
+
+<!-- PASO 8: Qué pasa cuando lo escanean -->
+<div class="step">
+  <div class="step-num green">8</div>
+  <div>
+    <h2>¿Qué pasa cuando alguien escanea el QR?</h2>
+    <ol>
+      <li>El celular abre la página de Musso con el carrusel de fotos</li>
+      <li>Puede llamarte o escribirte por WhatsApp directamente desde los botones</li>
+      <li>Si toca "Compartir mi ubicación" y acepta el permiso GPS:</li>
+      <li>Las coordenadas se guardan en la base de datos (<code>registros.db</code>)</li>
+      <li>Te llega un email a <code>nicoesteban1247@gmail.com</code> con latitud, longitud, IP, fecha/hora y un link directo a Google Maps</li>
+    </ol>
+    <div class="note">📬 El email llega en segundos. Podés ver todos los registros en <code>/panel</code>.</div>
+  </div>
+</div>
+
+<!-- PASO 9: Modo desarrollo -->
+<div class="step">
+  <div class="step-num">9</div>
+  <div>
+    <h2>Modo desarrollo (auto-restart)</h2>
+    <p>En lugar de <code>npm start</code>, podés usar:</p>
+    <pre>npm run dev</pre>
+    <p>Esto usa <code>nodemon</code> que reinicia el servidor automáticamente cada vez que editás un archivo. Útil para hacer cambios.</p>
+  </div>
+</div>
+
+<!-- PASO 10: Problemas comunes -->
+<div class="step">
+  <div class="step-num">10</div>
+  <div>
+    <h2>Problemas comunes</h2>
+    <h3>❌ "Error al enviar email"</h3>
+    <p>Verificá que <code>GMAIL_PASS</code> en <code>.env</code> sea la <strong>contraseña de aplicación</strong> (16 letras), no tu contraseña normal de Gmail.</p>
+
+    <h3>❌ "Cannot find module better-sqlite3"</h3>
+    <pre>npm install better-sqlite3 --build-from-source</pre>
+
+    <h3>❌ El QR lleva a localhost (no funciona en otros celulares)</h3>
+    <p>Verificá que <code>BASE_URL</code> en <code>.env</code> esté apuntando a la URL de ngrok, no a localhost. Reiniciá el servidor después de cambiar el <code>.env</code>.</p>
+
+    <h3>❌ "Puerto 3000 en uso"</h3>
+    <p>Cambiá el puerto en <code>.env</code>: <code>PORT=3001</code> y actualizá el comando de ngrok a <code>ngrok http 3001</code>.</p>
+
+    <h3>❌ El GPS no funciona en el celular</h3>
+    <p>La geolocalización requiere HTTPS en la mayoría de los navegadores móviles. ngrok ya provee HTTPS automáticamente, así que asegurate de usar la URL <code>https://</code> de ngrok.</p>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+</body>
+</html>
